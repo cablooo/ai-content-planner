@@ -48,7 +48,8 @@ const tagify = (s: string) =>
     .trim()
     .split(/\s+/)
     .map(cap)
-    .join('');
+    // Arabic has no capitals to mark word breaks, so its hashtags use underscores: #بيت_القهوة
+    .join(/\p{Script=Arabic}/u.test(s) ? '_' : '');
 
 function hashString(s: string): number {
   let h = 2166136261;
@@ -173,13 +174,34 @@ const EN: Record<Pillar, Template[]> = {
   ],
 };
 
-const AR: Record<Pillar, Template> = {
-  education: { hook: '٣ أشياء لا يعرفها الكثيرون عن {name}', body: '{hook} 👇\nالجودة تبدأ قبل أن تراها، والتفاصيل الصغيرة تصنع الفرق. احفظ المنشور وشاركه مع من يهمه الأمر.', cta: 'احفظ المنشور', visual: 'كاروسيل بسيط: نصيحة في كل شريحة.' },
-  behind_the_scenes: { hook: 'يوم في {name} 🎬', body: '{hook} — من أول الصباح حتى الإغلاق. هذا الجزء الذي لا تراه عادة: الفريق والاهتمام بكل تفصيلة.', cta: 'تابعنا للمزيد', visual: 'فيديو عمودي قصير لفريق العمل.' },
-  product: { hook: 'الأكثر طلبًا لدينا', body: '{hook} — المنتج الذي يعود إليه عملاؤنا دائمًا. جرّبه وستعرف السبب.', cta: 'اطلب الآن عبر الرابط', visual: 'صورة رئيسية للمنتج بخلفية بسيطة.' },
-  promotion: { hook: '{arOccasion}', body: '{hook} 🎉 شكرًا لعملائنا في {arLocation}. العرض لفترة محدودة!', cta: 'استفد من العرض اليوم', visual: 'تصميم عرض بخط كبير وتاريخ الانتهاء.' },
-  community: { hook: 'سؤال سريع 👀', body: '{hook} ما هو طلبك المفضل؟ شاركنا في التعليقات وأجمل إجابة لها مفاجأة من {name}.', cta: 'شاركنا رأيك', visual: 'ملصق سؤال فوق صورة منتج.' },
-  social_proof: { hook: '«بالضبط ما كنت أبحث عنه»', body: '{hook} — عميل سعيد من {arLocation}. شكرًا لثقتكم 🙏', cta: 'اقرأ المزيد من التقييمات', visual: 'بطاقة اقتباس لتقييم حقيقي من أحد العملاء.' },
+/** The first wording of each pillar is the default; promotions follow the same order as EN (announce → last chance). */
+const AR: Record<Pillar, Template[]> = {
+  education: [
+    { hook: '3 أشياء لا يعرفها الكثيرون عن {name}', body: '{hook} 👇\nالجودة تبدأ قبل أن تراها، والتفاصيل الصغيرة تصنع الفرق. احفظ المنشور وشاركه مع من يهمه الأمر.', cta: 'احفظ المنشور', visual: 'كاروسيل بسيط: نصيحة في كل شريحة.' },
+    { hook: 'كيف تختار الأنسب لك؟', body: '{hook} يصلنا هذا السؤال كثيرًا في {name}، وجوابنا: ابدأ بما تحتاجه فعلًا لا بما هو رائج، ثم جرّب قبل أن تقرر.', cta: 'اسألنا في التعليقات', visual: 'مقارنة بسيطة بين خيارين مع كلمات قصيرة.' },
+  ],
+  behind_the_scenes: [
+    { hook: 'يوم في {name} 🎬', body: '{hook} — من أول الصباح حتى الإغلاق. هذا الجزء الذي لا تراه عادة: الفريق والاهتمام بكل تفصيلة.', cta: 'تابعنا للمزيد', visual: 'فيديو عمودي قصير لفريق العمل.' },
+    { hook: 'تعرّف على الفريق خلف طلبك', body: '{hook}. كل طلب يمر على شخص من فريقنا في {arLocation} قبل أن يصلك. سلّم علينا في التعليقات 👋', cta: 'سلّم على الفريق', visual: 'صورة عفوية لأحد أعضاء الفريق أثناء العمل.' },
+  ],
+  product: [
+    { hook: 'الأكثر طلبًا لدينا', body: '{hook} — المنتج الذي يعود إليه عملاؤنا دائمًا. جرّبه وستعرف السبب.', cta: 'اطلب الآن عبر الرابط', visual: 'صورة رئيسية للمنتج بخلفية بسيطة.' },
+    { hook: 'جديد {name}', body: '{hook} ✨ لمن يهتم بالتفاصيل. متوفر الآن في {arLocation}.', cta: 'اكتشف الجديد', visual: 'لقطة علوية للمنتج مع تفاصيل قريبة.' },
+  ],
+  promotion: [
+    { hook: '{arOccasion}', body: '{hook} 🎉 شكرًا لعملائنا في {arLocation}. العرض لفترة محدودة!', cta: 'استفد من العرض اليوم', visual: 'تصميم عرض بخط كبير وتاريخ الانتهاء.' },
+    { hook: 'تذكير: {arOccasion}', body: '{hook} 🛍️ إذا كنت تنتظر الوقت المناسب، فهذا وقته. ننتظرك في {arLocation}.', cta: 'لا تفوّت الفرصة', visual: 'صورة للمنتج أثناء الاستخدام مع ملصق العرض.' },
+    { hook: 'شارك صديقك: {arOccasion}', body: '{hook} 👯 الأشياء الجميلة أحلى مع من نحب. اذكر صديقًا يهمه العرض.', cta: 'اذكر صديقك في التعليقات', visual: 'شخصان يستمتعان بالمنتج معًا.' },
+    { hook: 'آخر فرصة: {arOccasion}', body: '{hook} ⏳ ينتهي العرض قريبًا. دلّل نفسك أو من تحب من {name}.', cta: 'اطلب قبل انتهاء العرض', visual: 'تصميم عد تنازلي مع صورة المنتج.' },
+  ],
+  community: [
+    { hook: 'سؤال سريع 👀', body: '{hook} ما هو طلبك المفضل؟ شاركنا في التعليقات وأجمل إجابة لها مفاجأة من {name}.', cta: 'شاركنا رأيك', visual: 'ملصق سؤال فوق صورة منتج.' },
+    { hook: 'هذا أو ذاك؟', body: '{hook} صوّت لاختيارك من {name}، وسنشارك النتيجة هذا الأسبوع.', cta: 'صوّت الآن', visual: 'صورة مقسومة بين خيارين.' },
+  ],
+  social_proof: [
+    { hook: '«بالضبط ما كنت أبحث عنه»', body: '{hook} — عميل سعيد من {arLocation}. شكرًا لثقتكم 🙏', cta: 'اقرأ المزيد من التقييمات', visual: 'بطاقة اقتباس لتقييم حقيقي من أحد العملاء.' },
+    { hook: 'أسعدتم أسبوعنا', body: '{hook} 💛 سألنا عملاءنا عمّا يحبونه في {name}، وهذه إجاباتكم.', cta: 'شاركنا تجربتك', visual: 'مجموعة صور من العملاء (بعد إذنهم).' },
+  ],
 };
 
 function fill(text: string, c: Ctx): string {
@@ -249,7 +271,7 @@ export function hashtagsFor(brief: Brief, pillar: Pillar): string[] {
   if (brief.location) tags.push(tagify(brief.location));
   if (brief.language !== 'en' && /riyadh/i.test(brief.location)) tags.push('الرياض');
   if (brief.language !== 'en' && /jeddah/i.test(brief.location)) tags.push('جدة');
-  const pillarTag: Record<Pillar, string> = {
+  const enTag: Record<Pillar, string> = {
     education: 'Tips',
     behind_the_scenes: 'BehindTheScenes',
     product: 'NewIn',
@@ -257,6 +279,15 @@ export function hashtagsFor(brief: Brief, pillar: Pillar): string[] {
     community: 'Community',
     social_proof: 'HappyCustomers',
   };
+  const arTag: Record<Pillar, string> = {
+    education: 'نصائح',
+    behind_the_scenes: 'خلف_الكواليس',
+    product: 'جديدنا',
+    promotion: 'عروض',
+    community: 'شاركنا',
+    social_proof: 'آراء_العملاء',
+  };
+  const pillarTag = brief.language === 'ar' ? arTag : enTag;
   tags.push(pillarTag[pillar]);
   return tags.filter(Boolean);
 }
@@ -316,7 +347,7 @@ export function templatePost(brief: Brief, date: string, slot: number, dayIndex:
   // Tone the caption after the hook is substituted, so emoji between hook and body become punctuation.
   const enCaption = toned(fill(t.body, ctx).replaceAll('{hook}', fill(t.hook, ctx)), brief.tone, seed);
   const enCta = fill(t.cta, ctx);
-  const ar = AR[pillar];
+  const ar = AR[pillar][(occurrence + variant) % AR[pillar].length];
   const arHook = toned(fill(ar.hook, ctx), brief.tone, seed);
   const arCaption = toned(fill(ar.body, ctx).replaceAll('{hook}', fill(ar.hook, ctx)), brief.tone, seed);
   const arCta = fill(ar.cta, ctx);

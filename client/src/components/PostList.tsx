@@ -3,6 +3,7 @@ import { PLATFORM_INFO } from '@shared/platforms';
 import type { Plan, Post } from '@shared/types';
 import { cx } from '../lib/cx';
 import { clock, shortDate } from '../lib/format';
+import { dateLocale, tr } from '../lib/i18n';
 import { CharMeter, PillarTag } from './PostCard';
 import { PlatformMark } from './PlatformMark';
 
@@ -28,19 +29,19 @@ function ReviewCard({ post, selected, onSelect }: { post: Post; selected: boolea
     <button
       type="button"
       onClick={onSelect}
-      className={cx('flex animate-in flex-col rounded-2xl border bg-card p-4 text-left transition hover:shadow-md', selected ? 'border-coral ring-2 ring-coral/25' : 'border-line')}
+      className={cx('flex animate-in flex-col rounded-2xl border bg-card p-4 text-start transition hover:shadow-md', selected ? 'border-coral ring-2 ring-coral/25' : 'border-line')}
     >
       <div className="flex w-full items-center gap-2.5">
         <PlatformMark platform={post.platform} />
         <div className="min-w-0">
           <p className="text-sm font-semibold">
-            {weekday(post.date)} · {clock(post.time)}
+            {weekday(post.date, dateLocale())} · {clock(post.time)}
           </p>
           <p className="text-xs text-muted">
-            {PLATFORM_INFO[post.platform].label} {post.format.toLowerCase()} · {shortDate(post.date)}
+            {tr(PLATFORM_INFO[post.platform].label)} {tr(post.format).toLowerCase()} · {shortDate(post.date)}
           </p>
         </div>
-        <span className="ml-auto">
+        <span className="ms-auto">
           <PillarTag pillar={post.pillar} />
         </span>
       </div>

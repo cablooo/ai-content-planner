@@ -4,12 +4,13 @@ import { toMarkdown } from '@shared/exporters';
 import { PILLAR_LABELS, PLATFORM_INFO, publishedText } from '@shared/platforms';
 import { PILLARS, PLATFORMS, type Plan } from '@shared/types';
 import { downloadPlan, type ExportFormat } from '../lib/files';
+import { tr } from '../lib/i18n';
 import { PILLAR_STYLE } from '../lib/pillars';
 import { PlatformMark } from './PlatformMark';
 
 const EXPORTS: { format: ExportFormat; label: string; hint: string; icon: typeof FileText }[] = [
   { format: 'csv', label: 'CSV', hint: 'Buffer, Hootsuite, Excel', icon: FileSpreadsheet },
-  { format: 'ics', label: 'Calendar', hint: 'Google / Apple / Outlook', icon: CalendarDays },
+  { format: 'ics', label: 'Calendar file', hint: 'Google / Apple / Outlook', icon: CalendarDays },
   { format: 'md', label: 'Markdown', hint: 'Docs & Notion', icon: FileText },
 ];
 
@@ -21,11 +22,11 @@ export function ExportBar({ plan }: { plan: Plan }) {
         <button
           key={format}
           type="button"
-          title={`Download .${format} (${hint})`}
+          title={tr('Download .{format} ({hint})', { format, hint })}
           onClick={() => downloadPlan(plan, format)}
           className="flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-2 text-sm font-medium transition hover:border-ink/30 hover:shadow-sm"
         >
-          <Icon className="size-4 text-coral" /> {label}
+          <Icon className="size-4 text-coral" /> {tr(label)}
         </button>
       ))}
       <button
@@ -38,7 +39,7 @@ export function ExportBar({ plan }: { plan: Plan }) {
         className="flex items-center gap-1.5 rounded-lg bg-ink px-3 py-2 text-sm font-medium text-white transition hover:bg-ink-2"
       >
         {copied ? <Check className="size-4" /> : <ClipboardCopy className="size-4" />}
-        {copied ? 'Copied' : 'Copy all'}
+        {copied ? tr('Copied') : tr('Copy all')}
       </button>
     </div>
   );
@@ -54,16 +55,16 @@ export function PlanSummary({ plan }: { plan: Plan }) {
   return (
     <div className="grid gap-3 sm:grid-cols-[auto_1fr_1fr]">
       <div className="rounded-2xl border border-line bg-card px-4 py-3">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">Posts</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">{tr('Posts')}</p>
         <p className="font-display text-3xl font-bold leading-none tabular-nums">{plan.posts.length}</p>
-        <p className={over ? 'mt-1 text-xs font-semibold text-warn' : 'mt-1 text-xs text-ok'}>{over ? `${over} over the limit` : 'All within limits'}</p>
+        <p className={over ? 'mt-1 text-xs font-semibold text-warn' : 'mt-1 text-xs text-ok'}>{over ? tr('{n} over the limit', { n: over }) : tr('All within limits')}</p>
       </div>
 
       <div className="rounded-2xl border border-line bg-card px-4 py-3">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">Platform mix</p>
-        <div className="mt-2 flex h-2 overflow-hidden rounded-full" role="img" aria-label={platforms.map(({ p, n }) => `${PLATFORM_INFO[p].label} ${n}`).join(', ')}>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">{tr('Platform mix')}</p>
+        <div className="mt-2 flex h-2 overflow-hidden rounded-full" role="img" aria-label={platforms.map(({ p, n }) => `${tr(PLATFORM_INFO[p].label)} ${n}`).join(', ')}>
           {platforms.map(({ p, n }) => (
-            <span key={p} style={{ width: `${(n / total) * 100}%`, background: PLATFORM_INFO[p].color }} className="border-r-2 border-card last:border-0" />
+            <span key={p} style={{ width: `${(n / total) * 100}%`, background: PLATFORM_INFO[p].color }} className="border-e-2 border-card last:border-0" />
           ))}
         </div>
         <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
@@ -76,11 +77,11 @@ export function PlanSummary({ plan }: { plan: Plan }) {
       </div>
 
       <div className="rounded-2xl border border-line bg-card px-4 py-3">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">Content pillars</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">{tr('Content pillars')}</p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {pillars.map(({ p, n }) => (
             <span key={p} className="rounded-md px-2 py-0.5 text-xs font-semibold" style={{ background: PILLAR_STYLE[p].bg, color: PILLAR_STYLE[p].fg }}>
-              {PILLAR_LABELS[p]} · {n}
+              {tr(PILLAR_LABELS[p])} · {n}
             </span>
           ))}
         </div>

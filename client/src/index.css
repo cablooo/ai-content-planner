@@ -2,7 +2,7 @@
 
 @theme {
   --font-sans: 'Figtree', 'IBM Plex Sans Arabic', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Syne', 'Figtree', ui-sans-serif, sans-serif;
+  --font-display: 'Syne', 'Figtree', 'IBM Plex Sans Arabic', ui-sans-serif, sans-serif;
 
   --color-canvas: #f2f1f6;
   --color-card: #ffffff;
@@ -64,6 +64,11 @@
   [dir='rtl'] {
     font-family: 'IBM Plex Sans Arabic', var(--font-sans);
   }
+}
+
+/* Letter-spacing breaks the joins between Arabic letters. */
+:lang(ar) {
+  letter-spacing: normal !important;
 }
 
 .skeleton {
