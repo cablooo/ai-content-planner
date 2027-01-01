@@ -19,7 +19,8 @@ The demo runs the template engine in your browser. Pick a sample business or des
   - Every post is checked against its platform's character limit and hashtag cap. X posts stay under 280 characters.
   - Formats suit the platform: carousels and Reels, short video, threads and polls, document carousels.
   - Posting times are typical for each platform.
-- **English, Arabic or bilingual.** Bilingual captions put English first, then Arabic. Text direction is set per paragraph so both read correctly. City names are translated and Arabic hashtags added.
+- **English and Arabic interface.** A language button switches the whole screen, including right-to-left layout and dates. `?lang=ar` or `?lang=en` in the link opens it in that language.
+- **English, Arabic or bilingual posts.** Bilingual captions put English first, then Arabic. Text direction is set per paragraph so both read correctly. City names are translated and Arabic hashtags added.
 - **Calendar editor.**
   - Click a post to edit every field, with a live length meter against the platform limit.
   - Drag a post to another day, or change its date, time, format or pillar.

@@ -2,9 +2,8 @@ import { useState } from 'react';
 import { dateKey, parseDate, weekDates } from '@shared/dates';
 import type { Plan, Post } from '@shared/types';
 import { cx } from '../lib/cx';
+import { dateLocale, tr } from '../lib/i18n';
 import { PostCard } from './PostCard';
-
-const weekdayFmt = new Intl.DateTimeFormat('en-GB', { weekday: 'short' });
 
 interface Props {
   plan: Plan;
@@ -18,6 +17,7 @@ export function WeekCalendar({ plan, selectedId, onSelect, onMove }: Props) {
   const [over, setOver] = useState<string | null>(null);
   const today = dateKey(new Date());
   const days = weekDates(plan.brief.weekStart);
+  const weekdayFmt = new Intl.DateTimeFormat(dateLocale(), { weekday: 'short' });
 
   return (
     <div className="thin-scroll overflow-x-auto pb-2">
@@ -59,7 +59,7 @@ export function WeekCalendar({ plan, selectedId, onSelect, onMove }: Props) {
                     }}
                   />
                 ))}
-                {posts.length === 0 && <p className="mt-6 text-center text-xs text-muted">Rest day — drop a post here</p>}
+                {posts.length === 0 && <p className="mt-6 text-center text-xs text-muted">{tr('Rest day — drop a post here')}</p>}
               </div>
             </section>
           );
@@ -71,7 +71,7 @@ export function WeekCalendar({ plan, selectedId, onSelect, onMove }: Props) {
 
 export function CalendarSkeleton({ perDay }: { perDay: number }) {
   return (
-    <div className="thin-scroll overflow-x-auto pb-2" aria-busy="true" aria-label="Generating plan">
+    <div className="thin-scroll overflow-x-auto pb-2" aria-busy="true" aria-label={tr('Generating plan')}>
       <div className="grid min-w-[980px] grid-cols-7 gap-2">
         {Array.from({ length: 7 }, (_, i) => (
           <div key={i} className="min-h-[340px] rounded-2xl bg-white/55 p-2">

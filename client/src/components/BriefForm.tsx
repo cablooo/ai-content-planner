@@ -3,7 +3,8 @@ import { useId, type ReactNode } from 'react';
 import { PLATFORM_INFO } from '@shared/platforms';
 import { GOALS, PLATFORMS, TONES, type Brief, type Goal, type Language, type Tone } from '@shared/types';
 import { cx } from '../lib/cx';
-import { SAMPLES } from '../lib/samples';
+import { getLang, tr } from '../lib/i18n';
+import { samplesFor } from '../lib/samples';
 import { PlatformMark } from './PlatformMark';
 
 const TONE_LABELS: Record<Tone, string> = { friendly: 'Friendly', professional: 'Professional', playful: 'Playful', luxury: 'Luxury' };
@@ -71,9 +72,9 @@ export function BriefForm({ brief, onChange, onSubmit, busy }: { brief: Brief; o
       }}
     >
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/40">Try a sample</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/40">{tr('Try a sample')}</p>
         <div className="mt-2 flex flex-wrap gap-1.5">
-          {SAMPLES.map((s) => (
+          {samplesFor(getLang()).map((s) => (
             <button
               key={s.label}
               type="button"
@@ -89,11 +90,11 @@ export function BriefForm({ brief, onChange, onSubmit, busy }: { brief: Brief; o
         </div>
       </div>
 
-      <Field label="Business name" htmlFor={`${id}-name`}>
-        <input id={`${id}-name`} className={input} value={brief.businessName} maxLength={80} onChange={(e) => set('businessName', e.target.value)} placeholder="e.g. Bayt Al Qahwa" />
+      <Field label={tr('Business name')} htmlFor={`${id}-name`}>
+        <input id={`${id}-name`} dir="auto" className={input} value={brief.businessName} maxLength={80} onChange={(e) => set('businessName', e.target.value)} placeholder={tr('e.g. Bayt Al Qahwa')} />
       </Field>
 
-      <Field label="What do you sell?" hint={`${brief.description.length}/600`} htmlFor={`${id}-desc`}>
+      <Field label={tr('What do you sell?')} hint={`${brief.description.length}/600`} htmlFor={`${id}-desc`}>
         <textarea
           id={`${id}-desc`}
           dir="auto"
@@ -102,21 +103,21 @@ export function BriefForm({ brief, onChange, onSubmit, busy }: { brief: Brief; o
           className={cx(input, 'resize-none leading-relaxed')}
           value={brief.description}
           onChange={(e) => set('description', e.target.value)}
-          placeholder="One or two sentences, e.g. “Specialty coffee roastery selling single-origin beans and brewing gear”"
+          placeholder={tr('One or two sentences, e.g. “Specialty coffee roastery selling single-origin beans and brewing gear”')}
         />
       </Field>
 
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Audience" htmlFor={`${id}-aud`}>
-          <input id={`${id}-aud`} className={input} value={brief.audience} maxLength={120} onChange={(e) => set('audience', e.target.value)} placeholder="Who buys?" />
+        <Field label={tr('Audience')} htmlFor={`${id}-aud`}>
+          <input id={`${id}-aud`} dir="auto" className={input} value={brief.audience} maxLength={120} onChange={(e) => set('audience', e.target.value)} placeholder={tr('Who buys?')} />
         </Field>
-        <Field label="City" htmlFor={`${id}-loc`}>
-          <input id={`${id}-loc`} className={input} value={brief.location} maxLength={60} onChange={(e) => set('location', e.target.value)} placeholder="Riyadh" />
+        <Field label={tr('City')} htmlFor={`${id}-loc`}>
+          <input id={`${id}-loc`} dir="auto" className={input} value={brief.location} maxLength={60} onChange={(e) => set('location', e.target.value)} placeholder={tr('Riyadh')} />
         </Field>
       </div>
 
-      <Field label="Goal this week">
-        <div role="radiogroup" aria-label="Goal" className="grid grid-cols-2 gap-1.5">
+      <Field label={tr('Goal this week')}>
+        <div role="radiogroup" aria-label={tr('Goal')} className="grid grid-cols-2 gap-1.5">
           {GOALS.map((g) => (
             <button
               key={g}
@@ -124,20 +125,20 @@ export function BriefForm({ brief, onChange, onSubmit, busy }: { brief: Brief; o
               role="radio"
               aria-checked={brief.goal === g}
               onClick={() => set('goal', g)}
-              className={cx('rounded-lg border px-3 py-2 text-left transition', brief.goal === g ? 'border-coral bg-coral/15' : 'border-ink-3 hover:border-white/30')}
+              className={cx('rounded-lg border px-3 py-2 text-start transition', brief.goal === g ? 'border-coral bg-coral/15' : 'border-ink-3 hover:border-white/30')}
             >
-              <span className="block text-sm font-semibold text-white">{GOAL_LABELS[g].label}</span>
-              <span className="block text-[11px] text-white/45">{GOAL_LABELS[g].hint}</span>
+              <span className="block text-sm font-semibold text-white">{tr(GOAL_LABELS[g].label)}</span>
+              <span className="block text-[11px] text-white/45">{tr(GOAL_LABELS[g].hint)}</span>
             </button>
           ))}
         </div>
       </Field>
 
-      <Field label="Campaign or offer" hint="optional" htmlFor={`${id}-occ`}>
-        <input id={`${id}-occ`} dir="auto" className={input} value={brief.occasion} maxLength={120} onChange={(e) => set('occasion', e.target.value)} placeholder="e.g. Weekend offer: 20% off" />
+      <Field label={tr('Campaign or offer')} hint={tr('optional')} htmlFor={`${id}-occ`}>
+        <input id={`${id}-occ`} dir="auto" className={input} value={brief.occasion} maxLength={120} onChange={(e) => set('occasion', e.target.value)} placeholder={tr('e.g. Weekend offer: 20% off')} />
       </Field>
 
-      <Field label="Platforms" hint={`${brief.platforms.length} selected`}>
+      <Field label={tr('Platforms')} hint={tr('{n} selected', { n: brief.platforms.length })}>
         <div className="flex flex-wrap gap-1.5">
           {PLATFORMS.map((p) => {
             const on = brief.platforms.includes(p);
@@ -147,27 +148,27 @@ export function BriefForm({ brief, onChange, onSubmit, busy }: { brief: Brief; o
                 type="button"
                 aria-pressed={on}
                 onClick={() => togglePlatform(p)}
-                className={cx('flex items-center gap-1.5 rounded-full border py-1 pl-1 pr-3 text-xs font-medium transition', on ? 'border-white/70 bg-white text-ink' : 'border-ink-3 text-white/55 hover:text-white')}
+                className={cx('flex items-center gap-1.5 rounded-full border py-1 ps-1 pe-3 text-xs font-medium transition', on ? 'border-white/70 bg-white text-ink' : 'border-ink-3 text-white/55 hover:text-white')}
               >
                 <PlatformMark platform={p} size="sm" className={cx(!on && 'opacity-50 grayscale')} />
-                {PLATFORM_INFO[p].label}
+                {tr(PLATFORM_INFO[p].label)}
               </button>
             );
           })}
         </div>
       </Field>
 
-      <Field label="Tone">
-        <Segmented label="Tone" value={brief.tone} onChange={(v) => set('tone', v)} options={TONES.map((t) => ({ value: t, label: TONE_LABELS[t] }))} />
+      <Field label={tr('Tone')}>
+        <Segmented label={tr('Tone')} value={brief.tone} onChange={(v) => set('tone', v)} options={TONES.map((t) => ({ value: t, label: tr(TONE_LABELS[t]) }))} />
       </Field>
 
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Language">
-          <Segmented label="Language" value={brief.language} onChange={(v) => set('language', v)} options={LANGUAGES} />
+        <Field label={tr('Post language')}>
+          <Segmented label={tr('Post language')} value={brief.language} onChange={(v) => set('language', v)} options={LANGUAGES.map((l) => ({ ...l, label: tr(l.label) }))} />
         </Field>
-        <Field label="Posts / day">
+        <Field label={tr('Posts / day')}>
           <Segmented
-            label="Posts per day"
+            label={tr('Posts per day')}
             value={brief.postsPerDay}
             onChange={(v) => set('postsPerDay', v)}
             options={[
@@ -178,7 +179,7 @@ export function BriefForm({ brief, onChange, onSubmit, busy }: { brief: Brief; o
         </Field>
       </div>
 
-      <Field label="Week starting" htmlFor={`${id}-week`}>
+      <Field label={tr('Week starting')} htmlFor={`${id}-week`}>
         <input id={`${id}-week`} type="date" className={cx(input, '[color-scheme:dark]')} value={brief.weekStart} onChange={(e) => e.target.value && set('weekStart', e.target.value)} />
       </Field>
 
@@ -188,7 +189,7 @@ export function BriefForm({ brief, onChange, onSubmit, busy }: { brief: Brief; o
         className="flex w-full items-center justify-center gap-2 rounded-xl bg-coral px-4 py-3 font-display text-[15px] font-bold text-white shadow-[0_8px_24px_-8px] shadow-coral/60 transition hover:bg-coral-deep disabled:cursor-not-allowed disabled:opacity-40"
       >
         {busy ? <LoaderCircle className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
-        {busy ? 'Writing your week…' : 'Generate week'}
+        {busy ? tr('Writing your week…') : tr('Generate week')}
       </button>
     </form>
   );
